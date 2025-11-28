@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Pencatatan Transaksi</h3>
+<div class="card p-3 mb-4">
+    <form method="POST">
+        <div class="row">
+            <div class="col-md-3">
+                <label>Tipe Transaksi</label>
+                <select name="type" class="form-control" id="transType" onchange="toggleSupplier()">
+                    <option value="IN">Barang Masuk (Beli)</option>
+                    <option value="OUT">Barang Keluar (Produksi)</option>
+                    <option value="WASTE">Sisa / Rusak (Waste)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Bahan Baku</label>
+                <select name="material_id" class="form-control">
+                    {% for m in materials %}
+                    <option value="{{ m.id }}">{{ m.name }} (Stok: {{ m.current_stock }} {{ m.unit }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Jumlah</label>
+                <input type="number" step="0.1" name="quantity" class="form-control" required>
+            </div>
+            <div class="col-md-4" id="supplierDiv">
+                <label>Supplier (Khusus Masuk)</label>
+                <select name="supplier_id" class="form-control">
+                    <option value="">-- Pilih Supplier --</option>
+                    {% for s in suppliers %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <label>Catatan</label>
+                <input type="text" name="notes" class="form-control" placeholder="No. Invoice / Keterangan Batch">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success mt-3 w-100">Simpan Transaksi</button>
+    </form>
+</div>
+
+<h4>Riwayat Terakhir</h4>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Tanggal</th>
+            <th>Tipe</th>
+            <th>Bahan</th>
+            <th>Jumlah</th>
+            <th>Supplier / Ket</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if t.type == 'IN' %}<span class="badge bg-primary">Masuk</span>
+                {% elif t.type == 'OUT' %}<span class="badge bg-warning text-dark">Produksi</span>
+                {% else %}<span class="badge bg-danger">Waste</span>{% endif %}
+            </td>
+            <td>{{ t.material.name }}</td>
+            <td>{{ t.quantity }}</td>
+            <td>
+                {% if t.supplier %}{{ t.supplier.name }}{% endif %}
+                <small class="text-muted">{{ t.notes }}</small>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+function toggleSupplier() {
+    const type = document.getElementById('transType').value;
+    const supDiv = document.getElementById('supplierDiv');
+    if (type === 'IN') {
+        supDiv.style.display = 'block';
+    } else {
+        supDiv.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

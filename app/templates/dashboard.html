@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <h2>Dashboard Manajer Pabrik</h2>
+        <p class="lead">Selamat datang di sistem SCM Toko Roti Eco.</p>
+    </div>
+</div>
+
+{% if low_stock %}
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading">⚠️ Peringatan Stok Menipis (Reorder Point)</h4>
+    <p>Bahan berikut berada di bawah batas minimum stok:</p>
+    <ul>
+        {% for item in low_stock %}
+            <li><strong>{{ item.name }}</strong>: Sisa {{ item.current_stock }} {{ item.unit }} (Min: {{ item.min_stock }})</li>
+        {% endfor %}
+    </ul>
+    <hr>
+    <p class="mb-0">Segera lakukan pemesanan ke Supplier.</p>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Total Supplier Aktif</div>
+            <div class="card-body">
+                <h1 class="card-title">{{ t_sup }}</h1>
+                <p class="card-text">Mitra supplier terdaftar (Diversifikasi).</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Jenis Bahan Baku</div>
+            <div class="card-body">
+                <h1 class="card-title">{{ t_mat }}</h1>
+                <p class="card-text">Item dalam inventory (Gudang Kering & Pendingin).</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
